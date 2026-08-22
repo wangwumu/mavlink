@@ -76,11 +76,11 @@
       <field type="int16_t" name="temperature">温度 (摄氏×100)</field>
       <field type="uint16_t" name="rainfall">降雨强度 (mm/h×10)</field>
       <field type="uint16_t" name="visibility">能见度 (m)</field>
-      <field type="char" array="21" name="description">文本描述</field>
+      <field type="char[21]" name="description">文本描述</field>
     </message>
     <message id="80001" name="ALTERNATE_LANDING">
       <description>地面站下发备降点数据（QGC→ROS2）</description>
-      <field type="char" array="16" name="site_id">备降点唯一标识</field>
+      <field type="char[16]" name="site_id">备降点唯一标识</field>
       <field type="int32_t" name="latitude">WGS84 纬度 (×10⁷)</field>
       <field type="int32_t" name="longitude">WGS84 经度 (×10⁷)</field>
       <field type="int32_t" name="altitude">MSL 高度 (mm)</field>
@@ -90,7 +90,7 @@
       <field type="uint16_t" name="runway_heading">跑道方向 (厘度)</field>
       <field type="uint8_t" name="surface_condition">场地条件 (0=未知 1=干 2=湿 3=雪 4=冰)</field>
       <field type="uint32_t" name="distance_from_current">距飞行器直线距离 (m)</field>
-      <field type="char" array="31" name="description">文本描述</field>
+      <field type="char[31]" name="description">文本描述</field>
     </message>
     <message id="80002" name="SENSOR_CTRL">
       <description>地面站远程控制传感器启用/禁用（QGC→ROS2）</description>
@@ -98,7 +98,7 @@
       <field type="uint8_t" name="target_component">目标组件</field>
       <field type="uint8_t" name="sensor_id" enum="VTOL_SENSOR_ID">传感器 ID</field>
       <field type="uint8_t" name="command" enum="VTOL_SENSOR_CMD">命令 (0=禁用 1=启用)</field>
-      <field type="uint8_t" array="4" name="reserved">保留</field>
+      <field type="uint8_t[4]" name="reserved">保留</field>
     </message>
     <message id="80003" name="VIDEO_CTRL">
       <description>地面站远程控制视频监控（QGC→ROS2）</description>
@@ -110,8 +110,8 @@
       <field type="uint16_t" name="resolution_h">垂直像素 (0=不变)</field>
       <field type="uint8_t" name="framerate">帧率 (Hz)</field>
       <field type="uint16_t" name="bitrate_kbps">码率 (kbps)</field>
-      <field type="char" array="8" name="codec">编码格式</field>
-      <field type="uint8_t" array="6" name="reserved">保留</field>
+      <field type="char[8]" name="codec">编码格式</field>
+      <field type="uint8_t[6]" name="reserved">保留</field>
     </message>
     <message id="80004" name="NONCE_SYNC">
       <description>mavros 发出的 nonce 同步报文（明文，内部控制，仅同步 counter）</description>
@@ -120,7 +120,7 @@
     <message id="80005" name="QGC_REGISTRATION">
       <description>QGC 向 mavp2p 发送的明文登记/保活心跳（仅 mavp2p 消费）</description>
       <field type="uint8_t" name="deviceID_num">关联 PX4 数量（deviceIDs 前 num×4 字节有效）</field>
-      <field type="uint8_t" array="240" name="deviceIDs">关联 PX4 deviceID 序列（每 4 字节大端）</field>
+      <field type="uint8_t[240]" name="deviceIDs">关联 PX4 deviceID 序列（每 4 字节大端）</field>
     </message>
   </messages>
 </mavlink>
