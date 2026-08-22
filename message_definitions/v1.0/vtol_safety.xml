@@ -1,0 +1,126 @@
+<?xml version="1.0"?>
+<mavlink>
+  <!-- VTOL 飞行安全管理系统自定义消息（80000-80005）
+       字段定义见 docs/docs/60820.0/mavlink_extension_protocol.md §4。
+       对 PX4 飞控透明：handle_message 不处理这些 msgid，仅解析/记录。 -->
+  <enums>
+    <enum name="VTOL_WEATHER_TYPE">
+      <entry value="0" name="VTOL_WEATHER_UNKNOWN"><description>未知/未指定</description></entry>
+      <entry value="1" name="VTOL_WEATHER_CLEAR"><description>晴天</description></entry>
+      <entry value="2" name="VTOL_WEATHER_CLOUDY"><description>多云</description></entry>
+      <entry value="3" name="VTOL_WEATHER_RAIN"><description>小雨/中雨</description></entry>
+      <entry value="4" name="VTOL_WEATHER_HEAVY_RAIN"><description>大雨</description></entry>
+      <entry value="5" name="VTOL_WEATHER_SNOW"><description>雪</description></entry>
+      <entry value="6" name="VTOL_WEATHER_FOG"><description>雾/低能见度</description></entry>
+      <entry value="7" name="VTOL_WEATHER_THUNDERSTORM"><description>雷暴</description></entry>
+      <entry value="8" name="VTOL_WEATHER_STRONG_WIND"><description>强风</description></entry>
+      <entry value="9" name="VTOL_WEATHER_HAIL"><description>冰雹</description></entry>
+    </enum>
+    <enum name="VTOL_WEATHER_SEVERITY">
+      <entry value="0" name="VTOL_SEVERITY_UNKNOWN"><description>未知</description></entry>
+      <entry value="1" name="VTOL_SEVERITY_ADVISORY"><description>信息通报</description></entry>
+      <entry value="2" name="VTOL_SEVERITY_WATCH"><description>关注</description></entry>
+      <entry value="3" name="VTOL_SEVERITY_WARNING"><description>警告</description></entry>
+      <entry value="4" name="VTOL_SEVERITY_CRITICAL"><description>严重</description></entry>
+    </enum>
+    <enum name="VTOL_ALT_TYPE">
+      <entry value="0" name="VTOL_ALT_RUNWAY"><description>铺装跑道</description></entry>
+      <entry value="1" name="VTOL_ALT_FIELD"><description>开阔地/草地</description></entry>
+      <entry value="2" name="VTOL_ALT_WATER"><description>水面（应急）</description></entry>
+      <entry value="3" name="VTOL_ALT_HELIPAD"><description>直升机/VTOL 停机坪</description></entry>
+      <entry value="4" name="VTOL_ALT_ROAD"><description>道路</description></entry>
+      <entry value="5" name="VTOL_ALT_OTHER"><description>其他/未指定</description></entry>
+    </enum>
+    <enum name="VTOL_SENSOR_ID">
+      <entry value="0" name="VTOL_SENSOR_FRONT_LIDAR"><description>前向激光雷达</description></entry>
+      <entry value="1" name="VTOL_SENSOR_REAR_LIDAR"><description>后向激光雷达</description></entry>
+      <entry value="2" name="VTOL_SENSOR_FRONT_MMWAVE"><description>前向毫米波</description></entry>
+      <entry value="3" name="VTOL_SENSOR_TEMP_HUMIDITY"><description>温湿度</description></entry>
+      <entry value="4" name="VTOL_SENSOR_RAIN"><description>雨滴</description></entry>
+      <entry value="15" name="VTOL_SENSOR_ALL"><description>全部传感器（广播）</description></entry>
+    </enum>
+    <enum name="VTOL_SENSOR_CMD">
+      <entry value="0" name="VTOL_SENSOR_CMD_DISABLE"><description>禁用</description></entry>
+      <entry value="1" name="VTOL_SENSOR_CMD_ENABLE"><description>启用</description></entry>
+    </enum>
+    <enum name="VTOL_CAMERA_ID">
+      <entry value="0" name="VTOL_CAMERA_NOSE"><description>机头前视</description></entry>
+      <entry value="1" name="VTOL_CAMERA_DOWN"><description>机腹下视</description></entry>
+      <entry value="2" name="VTOL_CAMERA_TAIL"><description>机尾后视</description></entry>
+      <entry value="15" name="VTOL_CAMERA_ALL"><description>全部摄像头（广播）</description></entry>
+    </enum>
+    <enum name="VTOL_VIDEO_CMD">
+      <entry value="0" name="VTOL_VIDEO_CMD_START_STREAM"><description>开始推流</description></entry>
+      <entry value="1" name="VTOL_VIDEO_CMD_STOP_STREAM"><description>停止推流</description></entry>
+      <entry value="2" name="VTOL_VIDEO_CMD_SET_RESOLUTION"><description>设置分辨率</description></entry>
+      <entry value="3" name="VTOL_VIDEO_CMD_SET_FRAMERATE"><description>设置帧率</description></entry>
+      <entry value="4" name="VTOL_VIDEO_CMD_SET_BITRATE"><description>设置码率</description></entry>
+      <entry value="5" name="VTOL_VIDEO_CMD_SNAPSHOT"><description>拍快照</description></entry>
+      <entry value="6" name="VTOL_VIDEO_CMD_RECONFIGURE"><description>全参数重配置</description></entry>
+      <entry value="7" name="VTOL_VIDEO_CMD_QUERY"><description>查询状态</description></entry>
+    </enum>
+  </enums>
+  <messages>
+    <message id="80000" name="WEATHER_FORECAST">
+      <description>地面站下发单点天气预报数据（QGC→ROS2）</description>
+      <field type="int32_t" name="latitude">WGS84 纬度 (×10⁷)</field>
+      <field type="int32_t" name="longitude">WGS84 经度 (×10⁷)</field>
+      <field type="int32_t" name="altitude">MSL 高度 (mm)</field>
+      <field type="uint32_t" name="valid_from">预报有效起始 (UTC 秒)</field>
+      <field type="uint32_t" name="valid_to">预报有效结束 (UTC 秒)</field>
+      <field type="uint8_t" name="weather_type" enum="VTOL_WEATHER_TYPE">天气类型</field>
+      <field type="uint8_t" name="severity" enum="VTOL_WEATHER_SEVERITY">严重等级</field>
+      <field type="uint8_t" name="confidence">置信度 (0-100)</field>
+      <field type="uint16_t" name="wind_speed">风速 (cm/s)</field>
+      <field type="uint16_t" name="wind_direction">风向 (厘度)</field>
+      <field type="int16_t" name="temperature">温度 (摄氏×100)</field>
+      <field type="uint16_t" name="rainfall">降雨强度 (mm/h×10)</field>
+      <field type="uint16_t" name="visibility">能见度 (m)</field>
+      <field type="char" array="21" name="description">文本描述</field>
+    </message>
+    <message id="80001" name="ALTERNATE_LANDING">
+      <description>地面站下发备降点数据（QGC→ROS2）</description>
+      <field type="char" array="16" name="site_id">备降点唯一标识</field>
+      <field type="int32_t" name="latitude">WGS84 纬度 (×10⁷)</field>
+      <field type="int32_t" name="longitude">WGS84 经度 (×10⁷)</field>
+      <field type="int32_t" name="altitude">MSL 高度 (mm)</field>
+      <field type="uint8_t" name="site_type" enum="VTOL_ALT_TYPE">备降点类型</field>
+      <field type="uint8_t" name="priority">优先级 (1=最高)</field>
+      <field type="uint16_t" name="runway_length">跑道长度 (m)</field>
+      <field type="uint16_t" name="runway_heading">跑道方向 (厘度)</field>
+      <field type="uint8_t" name="surface_condition">场地条件 (0=未知 1=干 2=湿 3=雪 4=冰)</field>
+      <field type="uint32_t" name="distance_from_current">距飞行器直线距离 (m)</field>
+      <field type="char" array="31" name="description">文本描述</field>
+    </message>
+    <message id="80002" name="SENSOR_CTRL">
+      <description>地面站远程控制传感器启用/禁用（QGC→ROS2）</description>
+      <field type="uint8_t" name="target_system">目标系统 (1=上位机)</field>
+      <field type="uint8_t" name="target_component">目标组件</field>
+      <field type="uint8_t" name="sensor_id" enum="VTOL_SENSOR_ID">传感器 ID</field>
+      <field type="uint8_t" name="command" enum="VTOL_SENSOR_CMD">命令 (0=禁用 1=启用)</field>
+      <field type="uint8_t" array="4" name="reserved">保留</field>
+    </message>
+    <message id="80003" name="VIDEO_CTRL">
+      <description>地面站远程控制视频监控（QGC→ROS2）</description>
+      <field type="uint8_t" name="target_system">目标系统</field>
+      <field type="uint8_t" name="target_component">目标组件</field>
+      <field type="uint8_t" name="camera_id" enum="VTOL_CAMERA_ID">摄像头 ID</field>
+      <field type="uint8_t" name="command" enum="VTOL_VIDEO_CMD">视频命令</field>
+      <field type="uint16_t" name="resolution_w">水平像素 (0=不变)</field>
+      <field type="uint16_t" name="resolution_h">垂直像素 (0=不变)</field>
+      <field type="uint8_t" name="framerate">帧率 (Hz)</field>
+      <field type="uint16_t" name="bitrate_kbps">码率 (kbps)</field>
+      <field type="char" array="8" name="codec">编码格式</field>
+      <field type="uint8_t" array="6" name="reserved">保留</field>
+    </message>
+    <message id="80004" name="NONCE_SYNC">
+      <description>mavros 发出的 nonce 同步报文（明文，内部控制，仅同步 counter）</description>
+      <field type="uint64_t" name="counter">counter 值</field>
+    </message>
+    <message id="80005" name="QGC_REGISTRATION">
+      <description>QGC 向 mavp2p 发送的明文登记/保活心跳（仅 mavp2p 消费）</description>
+      <field type="uint8_t" name="deviceID_num">关联 PX4 数量（deviceIDs 前 num×4 字节有效）</field>
+      <field type="uint8_t" array="240" name="deviceIDs">关联 PX4 deviceID 序列（每 4 字节大端）</field>
+    </message>
+  </messages>
+</mavlink>
