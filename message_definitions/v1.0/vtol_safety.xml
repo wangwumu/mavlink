@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <mavlink>
-  <!-- VTOL 飞行安全管理系统自定义消息（80000-80005）
+  <!-- VTOL 飞行安全管理系统自定义消息（80000-80005、80010-80012）
        字段定义见 docs/docs/60820.0/mavlink_extension_protocol.md §4。
        对 PX4 飞控透明：handle_message 不处理这些 msgid，仅解析/记录。 -->
   <enums>
@@ -121,6 +121,20 @@
       <description>QGC 向 mavp2p 发送的明文登记/保活心跳（仅 mavp2p 消费）</description>
       <field type="uint8_t" name="deviceID_num">关联 PX4 数量（deviceIDs 前 num×4 字节有效）</field>
       <field type="uint8_t[240]" name="deviceIDs">关联 PX4 deviceID 序列（每 4 字节大端）</field>
+    </message>
+    <!-- 设备状态三件套（mavlink_devices v1，见 docs/61129.0/mavlink_devices/03_设备通知与查询响应实施.md）。
+         payload 是不透明字节数组：偏移见协议文档，不走 MAVLink sort_fields。 -->
+    <message id="80010" name="DEVICE_NOTIFY">
+      <description>设备状态通知（PX4→GCS/后端）；v1 为 SUMMARY（type=0）与 SUMMARY_V2（type=2）</description>
+      <field type="uint8_t[227]" name="payload">不透明 payload；SUMMARY 布局见 03 §3.2、SUMMARY_V2 见 §3.2.1</field>
+    </message>
+    <message id="80011" name="DEVICE_QUERY_REQ">
+      <description>设备状态查询请求（QGC→PX4）</description>
+      <field type="uint8_t[8]" name="payload">不透明 payload；布局见 03 §4.1</field>
+    </message>
+    <message id="80012" name="DEVICE_QUERY_RESP">
+      <description>设备状态查询响应（PX4→GCS/后端）；可分页</description>
+      <field type="uint8_t[227]" name="payload">不透明 payload；布局见 03 §5.1</field>
     </message>
   </messages>
 </mavlink>
